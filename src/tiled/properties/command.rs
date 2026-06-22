@@ -27,6 +27,8 @@ pub(crate) struct InsertProperties {
 }
 
 impl Command for InsertProperties {
+    type Out = ();
+
     fn apply(self, world: &mut World) {
         let binding = world.get_resource::<AppTypeRegistry>().unwrap().clone();
 
@@ -51,8 +53,21 @@ fn insert_reflect(
         panic!("Could not get type registration (for property type {type_path}) because it doesn't exist in the TypeRegistry.");
     };
 
-    if let Some(reflect_resource) = type_registration.data::<ReflectResource>() {
-        reflect_resource.insert(world, property.as_partial_reflect(), type_registry);
+    // In Bevy 0.19 resources are stored as components on a singleton entity, and
+    // `ReflectResource` is an inert marker. `#[reflect(Resource)]` registers a
+    // `ReflectComponent` alongside it, so we detect resources via `ReflectResource`
+    // and insert them through the component machinery onto the resource entity.
+    if type_registration.data::<ReflectResource>().is_some() {
+        let reflect_component = type_registration
+            .data::<ReflectComponent>()
+            .expect("ReflectComponent is registered alongside ReflectResource");
+        let resource_id = reflect_component.register_component(world);
+        let entity = match world.resource_entities().get(resource_id) {
+            Some(entity) => entity,
+            None => world.spawn_empty().id(),
+        };
+        let mut entity = world.entity_mut(entity);
+        reflect_component.insert(&mut entity, property.as_partial_reflect(), type_registry);
         return;
     }
 

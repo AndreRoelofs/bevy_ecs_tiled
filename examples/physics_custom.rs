@@ -82,6 +82,8 @@ struct CustomColliderCommand {
 }
 
 impl EntityCommand for CustomColliderCommand {
+    type Out = ();
+
     fn apply(self, mut entity: EntityWorldMut) {
         for multi_polygon in self.multi_polygons_list {
             let mut vertices = vec![];

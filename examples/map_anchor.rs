@@ -46,17 +46,17 @@ fn startup(mut commands: Commands, asset_server: Res<AssetServer>) {
         .spawn((
             Text::new("[Space] Anchor: "),
             TextFont {
-                font_size,
+                font_size: FontSize::Px(font_size),
                 ..default()
             },
-            TextLayout::new_with_justify(Justify::Left),
+            TextLayout::justify(Justify::Left),
             AnchorLabel,
         ))
         .with_children(|parent| {
             parent.spawn((
                 TextSpan::new(format!("{:?}", TilemapAnchor::Center)),
                 TextFont {
-                    font_size,
+                    font_size: FontSize::Px(font_size),
                     ..default()
                 },
             ));

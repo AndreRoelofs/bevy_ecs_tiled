@@ -49,8 +49,10 @@ user_properties = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
 # Main dependencies
-bevy = { version = "0.18", default-features = false }
-bevy_ecs_tilemap = { version = "0.18", default-features = false }
+bevy = { version = "0.19", default-features = false }
+# bevy_ecs_tilemap has no bevy 0.19 release yet; track the migrated fork.
+# Switch back to a crates.io version once upstream publishes for bevy 0.19.
+bevy_ecs_tilemap = { git = "https://github.com/AndreRoelofs/bevy_ecs_tilemap", branch = "bevy-0.19", default-features = false }
 tiled = { version = "0.15", features = ["world"] }
 
 # Utilities
@@ -61,8 +63,11 @@ geo = "0.33"
 regex = "1.12"
 
 # Optional dependencies, enabled via features.
+# NOTE: bevy_rapier2d has no bevy 0.19 release yet. It is left on the 0.18 line
+# and stays dormant unless the `rapier` / `rapier_debug` feature is enabled.
+# Enabling those features will NOT build against bevy 0.19 until rapier is migrated.
 bevy_rapier2d = { version = "0.34", optional = true }
-avian2d = { version = "0.6", optional = true }
+avian2d = { version = "0.7", optional = true }
 serde = { version = "1.0", optional = true, features = ["derive"] }
 serde_json = { version = "1.0", optional = true }
 
@@ -78,8 +83,8 @@ max_combination_size = 3
 denylist = ["png", "bmp", "jpeg", "gif"]
 
 [dev-dependencies]
-bevy = { version = "0.18", features = ["file_watcher"] }
-bevy-inspector-egui = "0.36"
+bevy = { version = "0.19", features = ["file_watcher"] }
+bevy-inspector-egui = "0.37"
 
 [[example]]
 name = "demo_platformer"
